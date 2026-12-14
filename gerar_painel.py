@@ -11,7 +11,7 @@ replicando a visao geral do Konclui no visual escuro do Painel Gerencial da Spaz
 Sem custo, sem o PC do Ivan. Credenciais vem dos secrets KONCLUI_EMAIL e KONCLUI_SENHA.
 Funcoes puras (parsers + build_html) ficam no topo para serem testadas sem login.
 """
-import os, re, sys, json, datetime, pathlib, traceback, urllib.request
+import os, re, sys, json, html, datetime, pathlib, traceback, urllib.request
 
 import trancar
 
@@ -336,6 +336,14 @@ TEMPLATE = r"""<!doctype html>
 </body>
 </html>"""
 
+def sem_codigo(v):
+    """Textos vindos do Koncluí vão para a tela como texto, nunca como código."""
+    if isinstance(v, str):
+        return html.escape(v)
+    if isinstance(v, list):
+        return [sem_codigo(x) for x in v]
+    return v
+
 def build_html(d, historico):
     titulo_sub = (f"Este mês · {d['mes_nome']} de {d['ano']} (até {d['ate']})"
                   f"{(' · ' + str(d['total']) + ' checklists') if d.get('total') is not None else ''}"
@@ -347,10 +355,10 @@ def build_html(d, historico):
         .replace("__GERADO__", d["gerado"])
         .replace("__TAXA__", "null" if d["taxa"] is None else str(d["taxa"]))
         .replace("__TEMANT__", "true" if d["tem_anterior"] else "false")
-        .replace("__STATUS__", json.dumps(d["status"], ensure_ascii=False))
-        .replace("__USUARIOS__", json.dumps(d["usuarios"], ensure_ascii=False))
-        .replace("__UNIDADES__", json.dumps(d["unidades"], ensure_ascii=False))
-        .replace("__SETORES__", json.dumps(d["setores"], ensure_ascii=False))
+        .replace("__STATUS__", json.dumps(sem_codigo(d["status"]), ensure_ascii=False))
+        .replace("__USUARIOS__", json.dumps(sem_codigo(d["usuarios"]), ensure_ascii=False))
+        .replace("__UNIDADES__", json.dumps(sem_codigo(d["unidades"]), ensure_ascii=False))
+        .replace("__SETORES__", json.dumps(sem_codigo(d["setores"]), ensure_ascii=False))
         .replace("__HISTORICO__", json.dumps(historico, ensure_ascii=False)))
 
 # ---------------- histórico (persistido no próprio site publicado) ----------------

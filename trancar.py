@@ -25,11 +25,19 @@ def trancar(html, senha):
     senha = limpar_senha(senha)
     if len(senha) < MINIMO:
         raise ValueError(f"a senha do painel precisa de pelo menos {MINIMO} caracteres")
+    html = html.replace("</body>", SAIR + "</body>", 1)
     iv = os.urandom(12)
     cifrado = AESGCM(derivar(senha)).encrypt(iv, html.encode("utf-8"), None)
     b64 = lambda b: base64.b64encode(b).decode("ascii")
     return (TELA.replace("__SAL__", b64(SAL)).replace("__VOLTAS__", str(VOLTAS))
                 .replace("__IV__", b64(iv)).replace("__DADOS__", b64(cifrado)))
+
+# Vai junto, embaralhado, no rodapé do painel: esquece a senha lembrada e volta para a tela de entrada.
+SAIR = ('<p style="text-align:center;margin:14px 0"><button type="button" '
+        'style="min-height:48px;padding:0 20px;font-size:14px;border-radius:10px;border:1px solid #2a2f3a;'
+        'background:#20242e;color:#e8eaed;cursor:pointer" '
+        "onclick=\"try{localStorage.removeItem('painel-konclui-chave')}catch(e){}location.reload()\">"
+        'Sair deste aparelho</button></p>')
 
 TELA = r"""<!doctype html>
 <html lang="pt-BR">

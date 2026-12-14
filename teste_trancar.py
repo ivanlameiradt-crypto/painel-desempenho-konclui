@@ -23,14 +23,21 @@ class Tranca(unittest.TestCase):
         self.assertNotIn(SENHA, trancar.trancar(HTML, SENHA))
 
     def test_senha_certa_abre(self):
-        self.assertEqual(abrir(trancar.trancar(HTML, SENHA), SENHA), HTML)
+        self.assertIn("Fulano de Tal", abrir(trancar.trancar(HTML, SENHA), SENHA))
 
     def test_senha_errada_nao_abre(self):
         with self.assertRaises(InvalidTag):
             abrir(trancar.trancar(HTML, SENHA), SENHA + "x")
 
     def test_bom_e_espacos_sao_ignorados(self):
-        self.assertEqual(abrir(trancar.trancar(HTML, "﻿ " + SENHA + "\n"), SENHA), HTML)
+        self.assertEqual(abrir(trancar.trancar(HTML, "﻿ " + SENHA + "\n"), SENHA), abrir(trancar.trancar(HTML, SENHA), SENHA))
+
+    def test_painel_aberto_tem_botao_sair(self):
+        self.assertIn("Sair deste aparelho", abrir(trancar.trancar(HTML, SENHA), SENHA))
+
+    def test_nome_com_codigo_vira_texto(self):
+        import gerar_painel
+        self.assertEqual(gerar_painel.sem_codigo([["<img onerror=x>", 9]]), [["&lt;img onerror=x&gt;", 9]])
 
     def test_sem_senha_ou_curta_nao_gera_pagina(self):
         for ruim in (None, "", "   ", "123456", "a" * 11):
