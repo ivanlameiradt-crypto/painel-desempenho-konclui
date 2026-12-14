@@ -39,13 +39,7 @@ jobs:
           KONCLUI_EMAIL: ${{ secrets.KONCLUI_EMAIL }}
           KONCLUI_SENHA: ${{ secrets.KONCLUI_SENHA }}
         run: python gerar_painel.py
-      - name: Guardar debug (texto + print) para diagnóstico
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug
-          path: debug/
-          retention-days: 7
+      # 14/12/2026 (seguranca): nao guardar a pasta debug/ como artefato; este repositorio e publico e ela tem a tela logada.
       - name: Preparar artefato do Pages
         uses: actions/upload-pages-artifact@v3
         with:
