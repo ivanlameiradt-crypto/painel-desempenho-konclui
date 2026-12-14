@@ -13,6 +13,8 @@ Funcoes puras (parsers + build_html) ficam no topo para serem testadas sem login
 """
 import os, re, sys, json, datetime, pathlib, traceback, urllib.request
 
+import trancar
+
 BASE = pathlib.Path(__file__).parent
 SITE = BASE / "site"
 DEBUG = BASE / "debug"
@@ -391,6 +393,11 @@ def main():
     if not EMAIL or not SENHA:
         print("ERRO: faltam os secrets KONCLUI_EMAIL / KONCLUI_SENHA.", file=sys.stderr)
         sys.exit(1)
+    # Sem senha boa o robô para aqui: nunca publicar o painel aberto.
+    PAINEL_SENHA = trancar.limpar_senha(os.environ.get("PAINEL_SENHA"))
+    if len(PAINEL_SENHA) < trancar.MINIMO:
+        print(f"ERRO: falta o segredo PAINEL_SENHA (mínimo {trancar.MINIMO} caracteres).", file=sys.stderr)
+        sys.exit(1)
     SITE.mkdir(exist_ok=True); DEBUG.mkdir(exist_ok=True)
 
     BRT = datetime.timezone(datetime.timedelta(hours=-3))
@@ -435,7 +442,7 @@ def main():
     historico = atualizar_historico(PAGES_URL, dados["snap"])
     (SITE / "historico.json").write_text(json.dumps(historico, ensure_ascii=False), encoding="utf-8")
     (DEBUG / "dados.json").write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
-    (SITE / "index.html").write_text(build_html(dados, historico), encoding="utf-8")
+    (SITE / "index.html").write_text(trancar.trancar(build_html(dados, historico), PAINEL_SENHA), encoding="utf-8")
     print(f"OK: visão geral gerada — {len(dados['usuarios'])} usuários, "
           f"{len(dados['unidades'])} unidades, {len(dados['setores'])} setores, "
           f"taxa {dados['taxa']}%, score {dados['score']}, histórico {len(historico)} dia(s), "

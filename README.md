@@ -12,6 +12,9 @@ sem depender do PC do Ivan.
 ## Segredos necessários (Settings → Secrets and variables → Actions)
 - `KONCLUI_EMAIL` — e-mail de login do Koncluí
 - `KONCLUI_SENHA` — senha do Koncluí
+- `PAINEL_SENHA` — senha para abrir o painel (12 caracteres ou mais; sem ela o robô não publica)
+
+A página publicada vai embaralhada (`trancar.py`). Trocar a senha: mudar o segredo e rodar o fluxo.
 
 > O painel reflete o **mês atual** (muda sozinho na virada do mês). Sem custo: Actions + Pages no plano free.
 

@@ -38,6 +38,7 @@ jobs:
         env:
           KONCLUI_EMAIL: ${{ secrets.KONCLUI_EMAIL }}
           KONCLUI_SENHA: ${{ secrets.KONCLUI_SENHA }}
+          PAINEL_SENHA: ${{ secrets.PAINEL_SENHA }}
         run: python gerar_painel.py
       # 14/12/2026 (seguranca): nao guardar a pasta debug/ como artefato; este repositorio e publico e ela tem a tela logada.
       - name: Preparar artefato do Pages
